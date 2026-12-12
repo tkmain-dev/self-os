@@ -158,7 +158,54 @@ function buildServer(): McpServer {
     }
   );
 
+  // スケジュール読み取り（読み取り専用。SELECT のみで DB を書き換えない）
+  server.tool(
+    'schedule_list',
+    'アプリ内のスケジュール（予定）を期間指定で一覧取得する（読み取り専用）。from〜to の両端の日を含む。日付・開始時刻順で返す。',
+    {
+      from: z.string().describe('開始日（YYYY-MM-DD、この日を含む）'),
+      to: z.string().describe('終了日（YYYY-MM-DD、この日を含む）'),
+    },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    async ({ from, to }) => {
+      if (!isValidDate(from) || !isValidDate(to)) {
+        return text('エラー: from / to は実在する日付を YYYY-MM-DD 形式で指定してください');
+      }
+      if (from > to) return text('エラー: from は to 以前の日付を指定してください');
+      const rows = scheduleRangeStmt.all(from, to) as ScheduleRow[];
+      if (rows.length === 0) return text(`${from} 〜 ${to} の予定はありません`);
+      const lines = rows.map(r => {
+        const time = r.start_time
+          ? `${r.start_time}${r.end_time ? `-${r.end_time}` : ''}`
+          : '終日';
+        return `- ${r.date} ${time} ${r.title} [id:${r.id}]${r.memo ? `\n  メモ: ${r.memo.replace(/\n/g, '\n  ')}` : ''}`;
+      });
+      return text(`${from} 〜 ${to} の予定（${rows.length}件）\n${lines.join('\n')}`);
+    }
+  );
+
   return server;
+}
+
+interface ScheduleRow {
+  id: number;
+  title: string;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
+  memo: string | null;
+}
+
+// SELECT 文のみ。better-sqlite3 の Statement.readonly で読み取り専用であることを起動時に保証する
+const scheduleRangeStmt = db.prepare(
+  'SELECT id, title, date, start_time, end_time, memo FROM schedules WHERE date >= ? AND date <= ? ORDER BY date ASC, start_time ASC, id ASC'
+);
+if (!scheduleRangeStmt.readonly) throw new Error('schedule_list statement must be read-only');
+
+function isValidDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
 // Stateless Streamable HTTP: リクエストごとに server + transport を生成

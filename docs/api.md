@@ -1001,6 +1001,7 @@ claude.ai（Cowork / モバイル / Web）のカスタムコネクタ用 MCP エ
 | `wiki_update_page` | 本文差し替え / 改名 / ツリー移動 |
 | `wiki_delete_page` | ページ削除（子ページ CASCADE） |
 | `wiki_link_diary` | 日記との相互リンク作成 |
+| `schedule_list` | スケジュールを期間指定で一覧取得（`from`/`to` は YYYY-MM-DD、両端の日を含む。読み取り専用） |
 
 登録方法: claude.ai → 設定 → コネクタ → カスタムコネクタを追加 → `https://<APP_URL>/mcp/<MCP_SECRET>`（認証なし）
 

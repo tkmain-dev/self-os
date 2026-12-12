@@ -72,7 +72,7 @@ techo-app/
 │       ├── wishItems.ts      # ウィッシュアイテム CRUD + 並替
 │       ├── kpt.ts            # KPT カテゴリ + エントリ CRUD + 自動引き継ぎ
 │       ├── wiki.ts           # Wiki ページ CRUD + 日記リンク + 画像アップロード
-│       └── mcp.ts            # claude.ai コネクタ用 MCP サーバー（Wiki 操作6ツール）
+│       └── mcp.ts            # claude.ai コネクタ用 MCP サーバー（Wiki 操作6ツール + スケジュール読み取り）
 ├── src/                      # フロントエンド
 │   ├── main.tsx              # React エントリポイント
 │   ├── App.tsx               # ルーティング定義
