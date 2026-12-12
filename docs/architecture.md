@@ -42,6 +42,7 @@
 - **cors** — クロスオリジンリソース共有
 - **@blocknote/server-util** — Markdown ⇔ BlockNote JSON 相互変換（Wiki API の `markdown` フィールド / MCP の本文読取。初回利用時に lazy ロード）
 - **@modelcontextprotocol/sdk** — claude.ai カスタムコネクタ用 MCP サーバー（Streamable HTTP、`/mcp/<MCP_SECRET>`）
+- **Vitest** — サーバー側自動テスト（`npm test`、詳細は「自動テスト」節）
 
 ### データベース
 - **SQLite** — リレーショナルデータベース（ファイルベース）
@@ -55,12 +56,23 @@
 1. `vite` — フロントエンド開発サーバー（HMR 対応）
 2. `tsx server/index.ts` — バックエンドサーバー（TypeScript を直接実行）
 
+`server/index.ts` は `.env.local` の読み込みと listen のみを行い、ミドルウェア・ルーティングの組み立ては `server/app.ts` の `createApp()` が担う。`MCP_SECRET` などの環境変数は `createApp()` の呼び出し時に参照されるため、`.env.local` 読み込み後に呼ぶ必要がある。
+
+## 自動テスト
+
+- **Vitest**（`npm test`）。設定は `vitest.config.ts`（フロントの `vite.config.ts` とは独立、Node 環境・プロセス分離）
+- 対象: `tests/server/*.test.ts`。現状は MCP サーバー（`schedule_list` の機能・入力チェック・読み取り専用、シークレット保護、Wiki 6ツールの回帰、性能・同時実行）
+- 各テストファイルは一時 SQLite（`tests/server/setup.ts` が `DB_PATH` を設定）で `createApp()` を空きポートで起動して検証する。本番・ローカル開発の DB には触れない
+- 書き込みがないことは、テーブル内容の比較に加えて SQLite の `total_changes()` で検証する（同じ値での上書きも検出）
+- `tests/` は Docker イメージに含まれない（Dockerfile は `server/` のみコピー）。CI（deploy.yml）ではまだ実行していない
+
 ## ディレクトリ構造
 
 ```
 techo-app/
 ├── server/                   # バックエンド
-│   ├── index.ts              # Express サーバー (port 3001)
+│   ├── index.ts              # 起動エントリ（.env.local 読込 + listen, port 3001）
+│   ├── app.ts                # Express アプリ組み立て（createApp、テストからも利用）
 │   ├── db.ts                 # SQLite 接続 & スキーマ定義
 │   └── routes/               # API ルートハンドラ
 │       ├── todos.ts          # ToDo CRUD
@@ -73,6 +85,7 @@ techo-app/
 │       ├── kpt.ts            # KPT カテゴリ + エントリ CRUD + 自動引き継ぎ
 │       ├── wiki.ts           # Wiki ページ CRUD + 日記リンク + 画像アップロード
 │       └── mcp.ts            # claude.ai コネクタ用 MCP サーバー（Wiki 操作6ツール + スケジュール読み取り）
+├── tests/server/             # 自動テスト（Vitest）
 ├── src/                      # フロントエンド
 │   ├── main.tsx              # React エントリポイント
 │   ├── App.tsx               # ルーティング定義

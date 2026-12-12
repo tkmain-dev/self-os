@@ -94,6 +94,7 @@ WBS（Work Breakdown Structure）ベースのガントチャートで目標を�
 | データベース | SQLite (better-sqlite3, DELETE モード) |
 | AI分析 | Anthropic Claude Sonnet (@anthropic-ai/sdk) |
 | 同時実行 | concurrently (client + server) |
+| テスト | Vitest（サーバー側、`npm test`） |
 
 ## セットアップ
 
@@ -116,6 +117,8 @@ npm run dev:client   # フロントエンドのみ起動
 npm run dev:server   # バックエンドのみ起動
 npm run build        # プロダクションビルド
 npm run lint         # ESLint 実行
+npm test             # 自動テスト（Vitest、サーバー側）
+npm run test:watch   # 自動テスト（変更監視）
 npm run preview      # ビルド結果プレビュー
 ```
 
@@ -124,7 +127,8 @@ npm run preview      # ビルド結果プレビュー
 ```
 techo-app/
 ├── server/                   # バックエンド
-│   ├── index.ts              # Express サーバー (port 3001)
+│   ├── index.ts              # 起動エントリ（.env.local 読込 + listen, port 3001）
+│   ├── app.ts                # Express アプリ組み立て（createApp、テストからも利用）
 │   ├── db.ts                 # SQLite 接続 & スキーマ定義
 │   └── routes/               # API ルートハンドラ
 │       ├── todos.ts
@@ -138,6 +142,7 @@ techo-app/
 │       ├── budgetManagement.ts
 │       ├── wiki.ts
 │       └── mcp.ts             # claude.ai コネクタ用 MCP サーバー
+├── tests/server/             # 自動テスト（Vitest、MCP の機能・認証・性能・回帰）
 ├── src/                      # フロントエンド
 │   ├── main.tsx              # React エントリポイント
 │   ├── App.tsx               # ルーティング定義

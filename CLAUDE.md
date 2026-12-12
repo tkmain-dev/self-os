@@ -79,6 +79,7 @@
 npm run dev          # 開発サーバー起動
 npm run build        # ビルド
 npm run lint         # ESLint
+npm test             # 自動テスト（Vitest、tests/server/）
 ```
 
 ## Cloud / GCP
@@ -141,12 +142,14 @@ curl -s -b /tmp/cookies.txt -X POST https://techo-app-qci2z4yx2q-an.a.run.app/ap
 ### Wiki 操作の他の入口（FR#61）
 
 - **Claude Code スキル**: `~/.claude/skills/techo-wiki/SKILL.md`（実パスワード入り、ローカルのみ）。テンプレートは `skills/techo-wiki/`
-- **claude.ai（Cowork/モバイル/Web）**: MCP カスタムコネクタ `/mcp/<MCP_SECRET>`（Streamable HTTP、`server/routes/mcp.ts`、6ツール）。シークレットは GitHub Secret `MCP_SECRET` と `.env.local` に保存（コミット禁止）
+- **claude.ai（Cowork/モバイル/Web）**: MCP カスタムコネクタ `/mcp/<MCP_SECRET>`（Streamable HTTP、`server/routes/mcp.ts`、7ツール: Wiki 操作6 + スケジュール期間読み取り `schedule_list`）。シークレットは GitHub Secret `MCP_SECRET` と `.env.local` に保存（コミット禁止）
 
 ## 主要ファイル
 
 - `server/db.ts` — DB 初期化 + マイグレーション + 予算シードデータ
-- `server/index.ts` — Express アプリ + セキュリティミドルウェア + 静的ファイル配信
+- `server/index.ts` — 起動エントリ（.env.local 読込 + listen）
+- `server/app.ts` — `createApp()`：Express アプリ + セキュリティミドルウェア + 静的ファイル配信
+- `tests/server/` — Vitest 自動テスト（MCP）
 - `server/routes/auth.ts` — 認証（login/check/logout）
 - `server/routes/budgetManagement.ts` — 予算管理 API（計画, 収入, CSV取込, 実績）
 - `src/App.tsx` — ルーティング + 認証状態管理
