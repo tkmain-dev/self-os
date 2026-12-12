@@ -988,7 +988,7 @@ Try エントリを Todo タスクに変換。
 ## MCP サーバー (`/mcp/<MCP_SECRET>`)
 
 claude.ai（Cowork / モバイル / Web）のカスタムコネクタ用 MCP エンドポイント（FR#61）。
-`server/routes/mcp.ts`。MCP Streamable HTTP（stateless、POST のみ）。
+`server/routes/mcp.ts`（エンドポイント）+ `server/mcp/`（ツール本体: `wikiTools.ts` / `scheduleTools.ts` / `wishTools.ts`）。MCP Streamable HTTP（stateless、POST のみ）。
 
 - **認証**: cookie 認証の対象外。環境変数 `MCP_SECRET`（推測不能な64文字）をパスに含めることで保護。`MCP_SECRET` 未設定時はエンドポイント自体が無効
 - **提供ツール**:
@@ -1001,7 +1001,18 @@ claude.ai（Cowork / モバイル / Web）のカスタムコネクタ用 MCP エ
 | `wiki_update_page` | 本文差し替え / 改名 / ツリー移動 |
 | `wiki_delete_page` | ページ削除（子ページ CASCADE） |
 | `wiki_link_diary` | 日記との相互リンク作成 |
-| `schedule_list` | スケジュールを期間指定で一覧取得（`from`/`to` は YYYY-MM-DD、両端の日を含む。読み取り専用） |
+| `schedule_list` | スケジュールを期間指定で一覧取得（`from`/`to` は YYYY-MM-DD、両端の日を含む。読み取り専用）。`without_record: true` で「メモに【記録】がない予定」だけに絞り込み（習慣の枠 `source='habit'` は除外） |
+| `schedule_create` | 予定作成（title, date, start_time/end_time は HH:MM、memo）。時刻省略で終日 |
+| `schedule_update` | 予定更新（指定項目のみ。start_time / end_time / memo は null で消去。memo は全体差し替え） |
+| `schedule_add_record` | メモ末尾に「【記録】」段を追記（既存メモは一切書き換えない。複数回で段が増える） |
+| `schedule_delete` | 予定削除（結果に削除内容を表示） |
+| `wish_list` | ウィッシュリスト一覧（list_type・価格・URL・期限・メモ・done・支払方法。`list_type` / `include_done` で絞り込み。読み取り専用） |
+| `wish_create` | 項目追加（title, list_type=wish/bucket, price, url, deadline, memo） |
+| `wish_update` | 項目更新（指定項目のみ。price / url / deadline / memo は null で消去。done=true で done_at を記録、false で解除） |
+| `wish_delete` | 項目削除（月度購入計画 `wish_month_plans` も CASCADE。結果に削除内容を表示） |
+
+- **入力チェック**: 日付は実在する YYYY-MM-DD、時刻は HH:MM。終了時刻は開始より後（アプリと同じく 6:00 より前は翌日扱い。例: 23:30〜00:30 は可）。価格は 0 以上の整数、URL は http(s)、title 200字・memo 20000字・【記録】1回 5000字まで。不正な入力では何も書き込まない
+- **支払方法（payment_method）**: ポイント種別 ID と結び付くため MCP からは読み取りのみ
 
 登録方法: claude.ai → 設定 → コネクタ → カスタムコネクタを追加 → `https://<APP_URL>/mcp/<MCP_SECRET>`（認証なし）
 

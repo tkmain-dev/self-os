@@ -45,7 +45,7 @@ export async function rawToolCall(baseUrl: string, path: string, name: string, a
 
 /** 主要テーブルの内容スナップショット（書き換えがないことの検証用） */
 export function snapshot(): string {
-  const tables = ['schedules', 'wiki_pages', 'wiki_page_links', 'todos', 'diary', 'auth_sessions'];
+  const tables = ['schedules', 'wiki_pages', 'wiki_page_links', 'todos', 'diary', 'auth_sessions', 'wish_items', 'wish_month_plans'];
   return JSON.stringify(tables.map(t => db.prepare(`SELECT * FROM ${t} ORDER BY rowid`).all()));
 }
 
@@ -71,4 +71,18 @@ export function seedSchedules(): void {
     ['T-1231 大晦日', '2026-12-31', null, null, null],
   ];
   db.transaction(() => rows.forEach(r => ins.run(...r)))();
+}
+
+/** 固定のテスト用ウィッシュリスト（欲しいもの2件・完了1件・やりたいこと1件、月度計画1件） */
+export function seedWishItems(): void {
+  const ins = db.prepare(
+    'INSERT INTO wish_items (id, list_type, title, price, url, deadline, memo, done, done_at, sort_order, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+  db.transaction(() => {
+    ins.run(1, 'wish', 'W-ヘッドホン', 39800, 'https://example.com/hp', null, '値下がり待ち', 0, null, 1, 'cash');
+    ins.run(2, 'wish', 'W-靴', 12000, null, '2027-01-31', null, 0, null, 2, 'loan');
+    ins.run(3, 'wish', 'W-購入済み', 5000, null, null, null, 1, '2026-11-01', 3, 'cash');
+    ins.run(4, 'bucket', 'B-富士山に登る', null, null, null, '夏に', 0, null, 1, 'cash');
+    db.prepare("INSERT INTO wish_month_plans (year_month, wish_item_id) VALUES ('2026-12', 2)").run();
+  })();
 }

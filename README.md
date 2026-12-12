@@ -71,7 +71,7 @@ WBS（Work Breakdown Structure）ベースのガントチャートで目標を�
 - **画像アップロード**: base64 で送信し `/data/uploads/YYYY/MM/UUID.ext` に保存（最大8MB）。1年 immutable キャッシュで配信
 - **関連日記**: ページに日付を紐付けるチップ表示。クリックで該当日のデイリーページ（`/daily?date=`）へ移動。デイリーページ側にも関連 Wiki チップを表示
 - **Markdown 対応 API**: `markdown` フィールドで Markdown を送ると `@blocknote/server-util` で BlockNote JSON に自動変換（Claude からの直接投稿に対応）
-- **Claude 連携（FR#61）**: Claude Code 用スキル（`skills/techo-wiki/` テンプレート）と、claude.ai（Cowork / モバイル / Web）用 MCP カスタムコネクタ（`/mcp/<MCP_SECRET>`、Wiki操作6ツール + スケジュール期間読み取り `schedule_list`）を提供
+- **Claude 連携（FR#61）**: Claude Code 用スキル（`skills/techo-wiki/` テンプレート）と、claude.ai（Cowork / モバイル / Web）用 MCP カスタムコネクタ（`/mcp/<MCP_SECRET>`、Wiki 操作・スケジュールの読み書き（事後の【記録】追記を含む）・ウィッシュリストの読み書き、計15ツール）を提供
 - **スマホ対応**: モバイルではツリー⇔エディタの2画面切替
 
 ### 管理ページ（歯車ボタン）
@@ -132,6 +132,7 @@ techo-app/
 │   ├── index.ts              # 起動エントリ（.env.local 読込 + listen, port 3001）
 │   ├── app.ts                # Express アプリ組み立て（createApp、テストからも利用）
 │   ├── db.ts                 # SQLite 接続 & スキーマ定義
+│   ├── mcp/                  # MCP ツール本体（Wiki / スケジュール / ウィッシュリスト）
 │   └── routes/               # API ルートハンドラ
 │       ├── todos.ts
 │       ├── diary.ts
@@ -143,7 +144,7 @@ techo-app/
 │       ├── kpt.ts
 │       ├── budgetManagement.ts
 │       ├── wiki.ts
-│       └── mcp.ts             # claude.ai コネクタ用 MCP サーバー
+│       └── mcp.ts             # claude.ai コネクタ用 MCP エンドポイント
 ├── tests/server/             # 自動テスト（Vitest、MCP の機能・認証・性能・回帰）
 ├── src/                      # フロントエンド
 │   ├── main.tsx              # React エントリポイント

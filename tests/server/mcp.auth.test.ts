@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { connectMcp, rawToolCall, seedSchedules, snapshot, startServer, writeCount } from './helpers';
+import { connectMcp, rawToolCall, seedSchedules, seedWishItems, snapshot, startServer, writeCount } from './helpers';
 
 // 非機能要件（セキュリティ）: 正しいシークレットなしでは MCP を呼べず、何も書き換えない
 let server: Awaited<ReturnType<typeof startServer>>;
@@ -7,6 +7,7 @@ const secret = process.env.MCP_SECRET!;
 
 beforeAll(async () => {
   seedSchedules();
+  seedWishItems();
   server = await startServer();
 });
 afterAll(async () => {
@@ -24,6 +25,14 @@ const toolCalls: [string, Record<string, unknown>][] = [
   ['schedule_list', { from: '2026-12-01', to: '2026-12-31' }],
   ['wiki_create_page', { title: 'HACK' }],
   ['wiki_delete_page', { page_id: 1 }],
+  ['schedule_create', { title: 'HACK', date: '2026-12-20' }],
+  ['schedule_update', { schedule_id: 1, title: 'HACK' }],
+  ['schedule_add_record', { schedule_id: 1, record: 'HACK' }],
+  ['schedule_delete', { schedule_id: 1 }],
+  ['wish_list', {}],
+  ['wish_create', { title: 'HACK' }],
+  ['wish_update', { item_id: 1, price: 1 }],
+  ['wish_delete', { item_id: 1 }],
 ];
 
 describe('シークレットによる保護', () => {
@@ -40,6 +49,7 @@ describe('シークレットによる保護', () => {
         // ステータスではなく「MCP が応答していない・データが出ていない」ことで判定する
         expect(res.body).not.toContain('"jsonrpc"');
         expect(res.body).not.toContain('T-12');
+        expect(res.body).not.toContain('W-');
       });
     }
   }

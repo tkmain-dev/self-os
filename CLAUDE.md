@@ -142,7 +142,7 @@ curl -s -b /tmp/cookies.txt -X POST https://techo-app-qci2z4yx2q-an.a.run.app/ap
 ### Wiki 操作の他の入口（FR#61）
 
 - **Claude Code スキル**: `~/.claude/skills/techo-wiki/SKILL.md`（実パスワード入り、ローカルのみ）。テンプレートは `skills/techo-wiki/`
-- **claude.ai（Cowork/モバイル/Web）**: MCP カスタムコネクタ `/mcp/<MCP_SECRET>`（Streamable HTTP、`server/routes/mcp.ts`、7ツール: Wiki 操作6 + スケジュール期間読み取り `schedule_list`）。シークレットは GitHub Secret `MCP_SECRET` と `.env.local` に保存（コミット禁止）
+- **claude.ai（Cowork/モバイル/Web）**: MCP カスタムコネクタ `/mcp/<MCP_SECRET>`（Streamable HTTP、`server/routes/mcp.ts` + `server/mcp/`、15ツール: Wiki 操作6 + スケジュール5 + ウィッシュリスト4。スケジュールは事後の【記録】追記に対応）。シークレットは GitHub Secret `MCP_SECRET` と `.env.local` に保存（コミット禁止）
 
 ## 主要ファイル
 

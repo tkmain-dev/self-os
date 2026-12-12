@@ -18,16 +18,24 @@ afterAll(async () => {
 });
 
 describe('ツール定義', () => {
-  it('F13: 7ツールが公開され、schedule_list は読み取り専用の注釈を持つ', async () => {
+  it('F13: 15ツールが公開され、schedule_list は読み取り専用の注釈を持つ', async () => {
     const { tools } = await client.listTools();
     expect(tools.map(t => t.name).sort()).toEqual([
+      'schedule_add_record',
+      'schedule_create',
+      'schedule_delete',
       'schedule_list',
+      'schedule_update',
       'wiki_create_page',
       'wiki_delete_page',
       'wiki_link_diary',
       'wiki_list_pages',
       'wiki_read_page',
       'wiki_update_page',
+      'wish_create',
+      'wish_delete',
+      'wish_list',
+      'wish_update',
     ]);
     const tool = tools.find(t => t.name === 'schedule_list')!;
     expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });

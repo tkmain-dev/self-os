@@ -61,7 +61,7 @@
 ## 自動テスト
 
 - **Vitest**（`npm test`）。設定は `vitest.config.ts`（フロントの `vite.config.ts` とは独立、Node 環境・プロセス分離）
-- 対象: `tests/server/*.test.ts`。現状は MCP サーバー（`schedule_list` の機能・入力チェック・読み取り専用、シークレット保護、Wiki 6ツールの回帰、性能・同時実行）
+- 対象: `tests/server/*.test.ts`。現状は MCP サーバー（スケジュール・ウィッシュリストの読み書きと入力チェック・【記録】追記・読み取り専用、シークレット保護、Wiki 6ツールの回帰、性能・同時実行）
 - 各テストファイルは一時 SQLite（`tests/server/setup.ts` が `DB_PATH` を設定）で `createApp()` を空きポートで起動して検証する。本番・ローカル開発の DB には触れない
 - 書き込みがないことは、テーブル内容の比較に加えて SQLite の `total_changes()` で検証する（同じ値での上書きも検出）
 - `tests/` は Docker イメージに含まれない（Dockerfile は `server/` のみコピー）
@@ -76,6 +76,11 @@ techo-app/
 │   ├── index.ts              # 起動エントリ（.env.local 読込 + listen, port 3001）
 │   ├── app.ts                # Express アプリ組み立て（createApp、テストからも利用）
 │   ├── db.ts                 # SQLite 接続 & スキーマ定義
+│   ├── mcp/                  # MCP ツール本体（Wiki 操作6 + スケジュール5 + ウィッシュリスト4）
+│   │   ├── common.ts         # 応答整形・入力チェック
+│   │   ├── wikiTools.ts
+│   │   ├── scheduleTools.ts
+│   │   └── wishTools.ts
 │   └── routes/               # API ルートハンドラ
 │       ├── todos.ts          # ToDo CRUD
 │       ├── diary.ts          # 日記 CRUD
@@ -86,7 +91,7 @@ techo-app/
 │       ├── wishItems.ts      # ウィッシュアイテム CRUD + 並替
 │       ├── kpt.ts            # KPT カテゴリ + エントリ CRUD + 自動引き継ぎ
 │       ├── wiki.ts           # Wiki ページ CRUD + 日記リンク + 画像アップロード
-│       └── mcp.ts            # claude.ai コネクタ用 MCP サーバー（Wiki 操作6ツール + スケジュール読み取り）
+│       └── mcp.ts            # claude.ai コネクタ用 MCP エンドポイント（/mcp/<MCP_SECRET>）
 ├── tests/server/             # 自動テスト（Vitest）
 ├── src/                      # フロントエンド
 │   ├── main.tsx              # React エントリポイント
