@@ -98,6 +98,8 @@ WBS（Work Breakdown Structure）ベースのガントチャートで目標を�
 
 ## セットアップ
 
+前提: Node.js 22 以上（本番 Dockerfile・CI と同じ。自動テストの Vitest 5 が Node 22 以上を要求）
+
 ```bash
 # 依存パッケージのインストール
 npm install

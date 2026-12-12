@@ -8,8 +8,33 @@ env:
   IMAGE_NAME: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_AR_REPO }}/techo-app
 
 jobs:
+  # 自動テスト（Vitest）。失敗したら deploy ジョブは実行されない。
+  # GCP 認証情報を持たない別ジョブにして、テストに本番権限を渡さない。
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22  # Dockerfile（node:22-alpine）と揃える
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
   deploy:
     name: Build & Deploy
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read

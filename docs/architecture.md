@@ -64,7 +64,9 @@
 - 対象: `tests/server/*.test.ts`。現状は MCP サーバー（`schedule_list` の機能・入力チェック・読み取り専用、シークレット保護、Wiki 6ツールの回帰、性能・同時実行）
 - 各テストファイルは一時 SQLite（`tests/server/setup.ts` が `DB_PATH` を設定）で `createApp()` を空きポートで起動して検証する。本番・ローカル開発の DB には触れない
 - 書き込みがないことは、テーブル内容の比較に加えて SQLite の `total_changes()` で検証する（同じ値での上書きも検出）
-- `tests/` は Docker イメージに含まれない（Dockerfile は `server/` のみコピー）。CI（deploy.yml）ではまだ実行していない
+- `tests/` は Docker イメージに含まれない（Dockerfile は `server/` のみコピー）
+- CI: `.github/workflows/deploy.yml` の `test` ジョブ（Node 22、`npm ci` → `npm test`）が成功した場合のみ `deploy` ジョブ（ビルド → Cloud Run デプロイ）が実行される。`test` ジョブは GCP 認証情報を持たない
+- Node.js は 22 系（Dockerfile `node:22-alpine`、CI も同じ。Vitest 5 が Node 22 以上を要求）
 
 ## ディレクトリ構造
 

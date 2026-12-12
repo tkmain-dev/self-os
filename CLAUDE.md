@@ -16,7 +16,7 @@
 4. 問題なければ完了フロー（PATCH FR）
 
 - Branch: main direct push（feature branchは使わない）
-- Deploy: push to main → GitHub Actions auto-deploy → Cloud Run
+- Deploy: push to main → GitHub Actions（テスト → 成功時のみデプロイ）→ Cloud Run
 
 ### 開発の進め方（重要）
 
@@ -158,7 +158,7 @@ curl -s -b /tmp/cookies.txt -X POST https://techo-app-qci2z4yx2q-an.a.run.app/ap
 - `src/components/BudgetPage.tsx` — タブ付き予算ページ（決済管理, 予算設定, CSV取込, 予実比較）
 - `src/components/budget/` — 予算タブコンポーネント群
 - `infra/terraform/` — Terraform IaC
-- `.github/workflows/deploy.yml` — CI/CD（AUTH_PASSWORD シークレットを渡す）
+- `.github/workflows/deploy.yml` — CI/CD（`test` ジョブ → 成功時のみ `deploy` ジョブ。AUTH_PASSWORD 等のシークレットを渡す）
 
 ## チーム体制
 

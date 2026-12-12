@@ -1,5 +1,5 @@
 # Stage 1: Build frontend
-FROM node:20-alpine AS frontend-builder
+FROM node:22-alpine AS frontend-builder
 WORKDIR /app
 # better-sqlite3 の prebuilt バイナリ取得に失敗した際のソースビルド用
 RUN apk add --no-cache python3 make g++
@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Production server
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 # better-sqlite3 のネイティブモジュールビルドに必要
